@@ -1,5 +1,10 @@
 // AccessLens — Background Service Worker
 
+importScripts("ExtPay.js");
+
+const extpay = ExtPay("accesslens");
+extpay.startBackground();
+
 chrome.runtime.onInstalled.addListener(() => {
   chrome.action.setBadgeBackgroundColor({ color: "#334155" });
   chrome.action.setBadgeText({ text: "" });
