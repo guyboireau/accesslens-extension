@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AccessLens</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="header-brand">
+      <svg class="header-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="12" cy="12" r="10" stroke="#60a5fa" stroke-width="2"/>
+        <path d="M12 6a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Z" fill="#60a5fa"/>
+        <path d="M10 11h2v6h-2" stroke="#60a5fa" stroke-width="2" stroke-linecap="round"/>
+        <path d="M8 17h6" stroke="#60a5fa" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <h1 class="header-title">AccessLens</h1>
+        <p class="header-subtitle">Auditeur WCAG 2.1</p>
+      </div>
+    </div>
+  </header>
+
+  <!-- Pre-scan state -->
+  <main id="view-prescan" class="view">
+    <div class="prescan-content">
+      <p class="prescan-text">Analysez cette page pour détecter les problèmes d'accessibilité WCAG 2.1.</p>
+      <button id="btn-scan" class="btn-scan" type="button">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/>
+          <path d="m16.5 16.5 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        Scanner la page
+      </button>
+    </div>
+  </main>
+
+  <!-- Loading state -->
+  <div id="view-loading" class="view hidden">
+    <div class="loading-spinner" role="status" aria-label="Analyse en cours">
+      <div class="spinner"></div>
+      <p class="loading-text">Analyse en cours…</p>
+    </div>
+  </div>
+
+  <!-- Results state -->
+  <div id="view-results" class="view hidden">
+    <!-- Score bar -->
+    <div class="score-section">
+      <div class="score-ring-wrap">
+        <svg class="score-ring" width="72" height="72" viewBox="0 0 72 72" aria-hidden="true">
+          <circle cx="36" cy="36" r="30" fill="none" stroke="#334155" stroke-width="6"/>
+          <circle id="score-arc" cx="36" cy="36" r="30" fill="none" stroke="#22c55e"
+                  stroke-width="6" stroke-linecap="round"
+                  stroke-dasharray="188.5" stroke-dashoffset="188.5"
+                  transform="rotate(-90 36 36)"/>
+        </svg>
+        <span id="score-value" class="score-value">—</span>
+      </div>
+      <div class="score-details">
+        <p id="score-label" class="score-label">—</p>
+        <div class="score-badges">
+          <span class="badge badge-critical"><span id="count-critical">0</span> critiques</span>
+          <span class="badge badge-warning"><span id="count-warning">0</span> alertes</span>
+          <span class="badge badge-info"><span id="count-info">0</span> infos</span>
+        </div>
+        <p id="page-url" class="page-url"></p>
+      </div>
+    </div>
+
+    <!-- Filter tabs -->
+    <nav class="tabs" role="tablist" aria-label="Filtrer les résultats">
+      <button class="tab active" role="tab" aria-selected="true" data-filter="all">Tous</button>
+      <button class="tab" role="tab" aria-selected="false" data-filter="critical">Critiques</button>
+      <button class="tab" role="tab" aria-selected="false" data-filter="warning">Alertes</button>
+      <button class="tab" role="tab" aria-selected="false" data-filter="info">Infos</button>
+      <button class="tab" role="tab" aria-selected="false" data-filter="premium">🔒 Premium</button>
+    </nav>
+
+    <!-- Issues list -->
+    <div id="issues-list" class="issues-list" role="list" aria-label="Problèmes détectés">
+    </div>
+
+    <!-- Empty state -->
+    <div id="no-issues" class="no-issues hidden">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="12" cy="12" r="10" stroke="#22c55e" stroke-width="2"/>
+        <path d="m8 12 3 3 5-5" stroke="#22c55e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <p>Aucun problème trouvé pour ce filtre.</p>
+    </div>
+
+    <!-- Premium upsell -->
+    <div id="premium-banner" class="premium-banner hidden">
+      <div class="premium-inner">
+        <p class="premium-title">🔓 Débloquer AccessLens Pro</p>
+        <p class="premium-desc">Analyse de contraste avancée, cibles tactiles, validation ARIA, export des résultats.</p>
+        <button id="btn-upgrade" class="btn-upgrade" type="button">5 €/mois — Débloquer</button>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="actions-bar">
+      <button id="btn-rescan" class="btn-action" type="button" title="Re-scanner">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M1 4v6h6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Re-scanner
+      </button>
+      <button id="btn-export" class="btn-action" type="button" title="Exporter les résultats">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <polyline points="7,10 12,15 17,10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="12" y1="15" x2="12" y2="3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        Exporter JSON
+      </button>
+    </div>
+  </div>
+
+  <!-- Error state -->
+  <div id="view-error" class="view hidden">
+    <div class="error-content">
+      <p class="error-icon">⚠️</p>
+      <p id="error-msg" class="error-msg">Impossible d'analyser cette page.</p>
+      <button id="btn-retry" class="btn-scan" type="button">Réessayer</button>
+    </div>
+  </div>
+
+  <script src="payment.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
